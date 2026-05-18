@@ -1,32 +1,31 @@
-from profils import (
-    ajouter_profil,
-    get_tous_profils,
-    rechercher_profil,
-    modifier_profil,
-    desactiver_profil
-)
+def main():
+    import socket
+    
+    # Trouver votre IP locale
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect(("8.8.8.8", 80))
+    mon_ip = s.getsockname()[0]
+    s.close()
+    
+    print(f"")
+    print(f"==============================")
+    print(f"Donnez a P2 :")
+    print(f"  HOST : {mon_ip}")
+    print(f"  PORT : {PORT}")
+    print(f"==============================")
+    print(f"")
 
-# ── Ajouter des profils ────────────────────────
-ajouter_profil("Faye", "Abdou", "Administrateur", "photos/abdou.jpg")
-ajouter_profil("Diop", "Fatou", "Employé", "photos/fatou.jpg")
-ajouter_profil("Fall", "Moussa", "Visiteur")
+    server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind((HOST, PORT))
+    server.listen(5)
+    print(f"En attente de photos sur port {PORT}...")
 
-# ── Afficher tous les profils ──────────────────
-print("\n📋 Liste des profils :")
-for p in get_tous_profils():
-    print(p)
+    while True:
+        conn, addr = server.accept()
+        thread = threading.Thread(target=traiter_client, args=(conn, addr))
+        thread.daemon = True
+        thread.start()
 
-# ── Rechercher ─────────────────────────────────
-print("\n🔍 Recherche 'Abdou' :")
-print(rechercher_profil("Abdou"))
-
-# ── Modifier ───────────────────────────────────
-modifier_profil(1, "Faye", "Abdou", "Super Admin")
-
-# ── Désactiver ─────────────────────────────────
-desactiver_profil(3)
-
-# ── Afficher après modifications ───────────────
-print("\n📋 Liste après modifications :")
-for p in get_tous_profils():
-    print(p)
+if __name__ == '__main__':
+    main()
